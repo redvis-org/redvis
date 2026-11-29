@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "redvis"
+version = "0.0.1a1"
+description = "Plain text accounting in Python, with country packs (Sweden first)."
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Alain Mosnier", email = "alain@wanamoon.net" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 1 - Planning",
+    "Environment :: Console",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+keywords = ["accounting", "plain text accounting", "bookkeeping", "sweden", "sie"]
+
+[project.urls]
+Homepage = "https://github.com/redvis-org/redvis"
+Repository = "https://github.com/redvis-org/redvis"
+Issues = "https://github.com/redvis-org/redvis/issues"
+
+[project.scripts]
+redvis = "redvis.cli:main"

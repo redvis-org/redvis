@@ -1,0 +1,21 @@
+# redvis
+
+Plain text accounting in Python.
+
+redvis aims to be a general-purpose plain text accounting tool, with
+country-specific functionality delivered as *country packs*. The first
+country pack, Sweden, ships as part of the main package.
+
+> **Status:** early pre-alpha. Nothing usable yet — this release
+> establishes the package and its command-line entry point.
+
+## Usage
+
+```
+redvis --version
+redvis accounting --help
+```
+
+## License
+
+AGPL-3.0-or-later. See [LICENSE](LICENSE).
