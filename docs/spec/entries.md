@@ -1,8 +1,7 @@
 # Entries and lines
 
 :::{note}
-This page is a draft. Only the terminology is settled so far. File layout,
-columns and validation rules are still to be specified.
+This page is a draft.
 :::
 
 ## Terminology

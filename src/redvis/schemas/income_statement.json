@@ -1,0 +1,39 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
+  "fields": [
+    {
+      "name": "account",
+      "type": "string",
+      "description": "An account that belongs to the income statement.",
+      "example": "3001",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "amount",
+      "type": "number",
+      "description": "The total of the account for the period, positive for debit and negative for credit.",
+      "example": "-500.00",
+      "constraints": {
+        "required": true
+      }
+    }
+  ],
+  "primaryKey": [
+    "account"
+  ],
+  "foreignKeys": [
+    {
+      "fields": [
+        "account"
+      ],
+      "reference": {
+        "resource": "accounts",
+        "fields": [
+          "number"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
+  "fields": [
+    {
+      "name": "number",
+      "type": "string",
+      "description": "The account number.",
+      "example": "1930",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "The name of the account.",
+      "example": "Bank account",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "statement",
+      "type": "string",
+      "description": "The statement the account belongs to: `balance` for the balance sheet, `income` for the income statement.",
+      "example": "balance",
+      "constraints": {
+        "required": true,
+        "enum": [
+          "balance",
+          "income"
+        ]
+      }
+    }
+  ],
+  "primaryKey": [
+    "number"
+  ]
+}

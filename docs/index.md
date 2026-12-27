@@ -22,4 +22,5 @@ usage
 :maxdepth: 2
 
 spec/entries
+spec/tables
 ```

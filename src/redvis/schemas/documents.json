@@ -1,0 +1,53 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
+  "fields": [
+    {
+      "name": "series",
+      "type": "string",
+      "description": "The series of the entry the document belongs to.",
+      "example": "A",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "number",
+      "type": "integer",
+      "description": "The number of the entry the document belongs to.",
+      "example": "1",
+      "constraints": {
+        "required": true,
+        "minimum": 1
+      }
+    },
+    {
+      "name": "document",
+      "type": "string",
+      "description": "The path to an additional document, relative to the directory of this file.",
+      "example": "documents/20260128_payment.pdf",
+      "constraints": {
+        "required": true
+      }
+    }
+  ],
+  "primaryKey": [
+    "series",
+    "number",
+    "document"
+  ],
+  "foreignKeys": [
+    {
+      "fields": [
+        "series",
+        "number"
+      ],
+      "reference": {
+        "resource": "entries",
+        "fields": [
+          "series",
+          "number"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
+  "fields": [
+    {
+      "name": "account",
+      "type": "string",
+      "description": "An account that belongs to the balance sheet.",
+      "example": "1930",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "amount",
+      "type": "number",
+      "description": "The balance of the account, positive for debit and negative for credit.",
+      "example": "1000.00",
+      "constraints": {
+        "required": true
+      }
+    }
+  ],
+  "primaryKey": [
+    "account"
+  ],
+  "foreignKeys": [
+    {
+      "fields": [
+        "account"
+      ],
+      "reference": {
+        "resource": "accounts",
+        "fields": [
+          "number"
+        ]
+      }
+    }
+  ]
+}

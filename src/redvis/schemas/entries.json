@@ -1,0 +1,52 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
+  "fields": [
+    {
+      "name": "series",
+      "type": "string",
+      "description": "The series the entry belongs to.",
+      "example": "A",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "number",
+      "type": "integer",
+      "description": "The number of the entry within its series.",
+      "example": "1",
+      "constraints": {
+        "required": true,
+        "minimum": 1
+      }
+    },
+    {
+      "name": "date",
+      "type": "date",
+      "description": "The date of the business event.",
+      "example": "2026-01-28",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "What the entry as a whole is about.",
+      "example": "Phone bill",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "document",
+      "type": "string",
+      "description": "The path to the source document, if there is one, relative to the directory of this file.",
+      "example": "documents/20260128_phone_bill.pdf"
+    }
+  ],
+  "primaryKey": [
+    "series",
+    "number"
+  ]
+}

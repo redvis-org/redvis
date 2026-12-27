@@ -1,0 +1,74 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
+  "fields": [
+    {
+      "name": "series",
+      "type": "string",
+      "description": "The series of the entry the line belongs to.",
+      "example": "A",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "number",
+      "type": "integer",
+      "description": "The number of the entry the line belongs to.",
+      "example": "1",
+      "constraints": {
+        "required": true,
+        "minimum": 1
+      }
+    },
+    {
+      "name": "account",
+      "type": "string",
+      "description": "The account the line changes.",
+      "example": "1930",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "amount",
+      "type": "number",
+      "description": "The amount, positive for debit and negative for credit.",
+      "example": "-125.00",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "A detail about this line, if the description of the entry is not enough.",
+      "example": "Late payment fee"
+    }
+  ],
+  "foreignKeys": [
+    {
+      "fields": [
+        "series",
+        "number"
+      ],
+      "reference": {
+        "resource": "entries",
+        "fields": [
+          "series",
+          "number"
+        ]
+      }
+    },
+    {
+      "fields": [
+        "account"
+      ],
+      "reference": {
+        "resource": "accounts",
+        "fields": [
+          "number"
+        ]
+      }
+    }
+  ]
+}
