@@ -3,7 +3,7 @@
 [![PyPI version](https://badge.fury.io/py/redvis.svg)](https://pypi.org/project/redvis/)
 [![Documentation status](https://app.readthedocs.org/projects/redvis/badge/?version=latest)](https://redvis.readthedocs.io/)
 
-Plain text accounting in Python.
+Plain text accounting, with country packs.
 
 redvis aims to be a general-purpose plain text accounting tool, with
 country-specific functionality delivered as *country packs*. The first

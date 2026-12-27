@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "redvis"
 version = "0.0.1a1"
-description = "Plain text accounting in Python, with country packs (Sweden first)."
+description = "Plain text accounting, with country packs."
 readme = "README.md"
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]

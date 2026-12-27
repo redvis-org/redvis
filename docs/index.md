@@ -1,6 +1,6 @@
 # redvis
 
-Plain text accounting in Python.
+Plain text accounting, with country packs.
 
 redvis aims to be a general-purpose plain text accounting tool, with
 country-specific functionality delivered as *country packs*. The first
