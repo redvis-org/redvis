@@ -1,5 +1,7 @@
 # redvis
 
+[![Documentation status](https://app.readthedocs.org/projects/redvis/badge/?version=latest)](https://redvis.readthedocs.io/)
+
 Plain text accounting in Python.
 
 redvis aims to be a general-purpose plain text accounting tool, with
@@ -15,6 +17,10 @@ country pack, Sweden, ships as part of the main package.
 redvis --version
 redvis accounting --help
 ```
+
+## Documentation
+
+The documentation is at <https://redvis.readthedocs.io/>.
 
 ## License
 

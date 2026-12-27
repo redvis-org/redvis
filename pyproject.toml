@@ -23,6 +23,7 @@ keywords = ["accounting", "plain text accounting", "bookkeeping", "sweden", "sie
 
 [project.urls]
 Homepage = "https://github.com/redvis-org/redvis"
+Documentation = "https://redvis.readthedocs.io/"
 Repository = "https://github.com/redvis-org/redvis"
 Issues = "https://github.com/redvis-org/redvis/issues"
 
