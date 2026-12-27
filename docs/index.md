@@ -12,6 +12,12 @@ described here is a draft.
 :::
 
 ```{toctree}
+:maxdepth: 2
+
+usage
+```
+
+```{toctree}
 :caption: File format
 :maxdepth: 2
 

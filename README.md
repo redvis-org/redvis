@@ -1,6 +1,6 @@
 # redvis
 
-[![PyPI version](https://img.shields.io/pypi/v/redvis)](https://pypi.org/project/redvis/)
+[![PyPI version](https://badge.fury.io/py/redvis.svg)](https://pypi.org/project/redvis/)
 [![Documentation status](https://app.readthedocs.org/projects/redvis/badge/?version=latest)](https://redvis.readthedocs.io/)
 
 Plain text accounting in Python.
@@ -18,13 +18,6 @@ redvis is [on PyPI](https://pypi.org/project/redvis/):
 
 ```
 pip install redvis
-```
-
-## Usage
-
-```
-redvis --version
-redvis accounting --help
 ```
 
 ## Documentation
