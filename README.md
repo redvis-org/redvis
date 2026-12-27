@@ -1,5 +1,6 @@
 # redvis
 
+[![PyPI version](https://img.shields.io/pypi/v/redvis)](https://pypi.org/project/redvis/)
 [![Documentation status](https://app.readthedocs.org/projects/redvis/badge/?version=latest)](https://redvis.readthedocs.io/)
 
 Plain text accounting in Python.
@@ -10,6 +11,14 @@ country pack, Sweden, ships as part of the main package.
 
 > **Status:** early pre-alpha. Nothing usable yet — this release
 > establishes the package and its command-line entry point.
+
+## Installation
+
+redvis is [on PyPI](https://pypi.org/project/redvis/):
+
+```
+pip install redvis
+```
 
 ## Usage
 
