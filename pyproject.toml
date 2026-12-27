@@ -28,3 +28,10 @@ Issues = "https://github.com/redvis-org/redvis/issues"
 
 [project.scripts]
 redvis = "redvis.cli:main"
+
+[dependency-groups]
+docs = [
+    "furo>=2025.12.19",
+    "myst-parser>=5.2.1",
+    "sphinx>=9.0.4",
+]
