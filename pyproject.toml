@@ -1,10 +1,10 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
 name = "redvis"
-version = "0.0.1a1"
+dynamic = ["version"]
 description = "Plain text accounting, with country packs."
 readme = "README.md"
 license = "AGPL-3.0-or-later"
@@ -29,6 +29,13 @@ Issues = "https://github.com/redvis-org/redvis/issues"
 
 [project.scripts]
 redvis = "redvis.cli:main"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.uv]
+# Rebuild when the commit or tags change, so the version stays current.
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
 
 [dependency-groups]
 docs = [

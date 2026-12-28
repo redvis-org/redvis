@@ -565,7 +565,6 @@ wheels = [
 
 [[package]]
 name = "redvis"
-version = "0.0.1a1"
 source = { editable = "." }
 
 [package.dev-dependencies]
