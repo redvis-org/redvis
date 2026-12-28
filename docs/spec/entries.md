@@ -23,6 +23,10 @@ Source document
 
 ### Swedish equivalents
 
+redvis grew out of Swedish accounting. Its general concepts are drawn from
+Swedish practice, with the aim that they hold in other countries too. These are
+the Swedish words behind the terms above.
+
 | redvis          | Swedish             |
 | --------------- | ------------------- |
 | entry           | verifikation        |
