@@ -3,8 +3,7 @@
 Plain text accounting, with country packs.
 
 redvis aims to be a general-purpose plain text accounting tool, with
-country-specific functionality delivered as *country packs*. The first
-country pack, Sweden, ships as part of the main package.
+country-specific functionality in *country packs*. The first one is Sweden.
 
 :::{warning}
 redvis is in early pre-alpha. The only working commands so far make an income
