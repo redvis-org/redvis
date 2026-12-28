@@ -25,7 +25,7 @@ Source document
 
 redvis grew out of Swedish accounting. Its general concepts are drawn from
 Swedish practice, with the aim that they hold in other countries too. These are
-the Swedish words behind the terms above.
+the Swedish words behind the terms on this page.
 
 | redvis          | Swedish             |
 | --------------- | ------------------- |
@@ -34,13 +34,18 @@ the Swedish words behind the terms above.
 | series          | verifikationsserie  |
 | entry number    | verifikationsnummer |
 | source document | underlag            |
+| assets          | tillgångar          |
+| liabilities     | skulder             |
+| equity          | eget kapital        |
+| income          | intäkter            |
+| expenses        | kostnader           |
 
 Some Nordic accounting software calls an entry a "voucher" in English. redvis
 does not use that term.
 
 ## Plus and minus
 
-For assets, debts and equity, the sign of an amount says who owes whom:
+For assets, liabilities and equity, the sign of an amount says who owes whom:
 
 - **Plus is debit**, from Latin *debere*, "to owe". The account owes the
   business.
@@ -50,12 +55,12 @@ For assets, debts and equity, the sign of an amount says who owes whom:
 | Kind of account | Normally | Because                                              |
 | --------------- | -------- | ---------------------------------------------------- |
 | Assets          | plus     | The bank owes the business the money in the account. |
-| Debts           | minus    | The business owes its lenders and suppliers.         |
+| Liabilities     | minus    | The business owes its lenders and suppliers.         |
 | Equity          | minus    | The business owes its owners.                        |
 
-Income and costs are changes in equity, recorded in accounts of their own during
-the year. Income increases equity, so it is normally minus, like equity. Costs
-reduce equity, so they are normally plus.
+Income and expenses are changes in equity, recorded in accounts of their own
+during the year. Income increases equity, so it is normally minus, like equity.
+Expenses reduce equity, so they are normally plus.
 
 A sale of 100 that is paid to the bank is therefore two lines. The bank owes the
 business 100 more, and since nobody else has a claim on that money, the business
