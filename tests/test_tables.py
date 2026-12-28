@@ -33,11 +33,12 @@ def _read(tmp_path: Path, name: str, content: str) -> tuple[Table, list[str]]:
 
 
 class TestLoadSchema:
-    def test_every_schema_is_supported(self) -> None:
-        names = [path.name for path in (files("redvis") / "schemas").iterdir()]
+    @pytest.mark.parametrize("package", ["redvis", "redvis.countries.sweden"])
+    def test_every_schema_is_supported(self, package: str) -> None:
+        names = [path.name for path in (files(package) / "schemas").iterdir()]
         assert names
         for name in names:
-            assert load_schema(name.removesuffix(".json")).columns
+            assert load_schema(name.removesuffix(".json"), package).columns
 
 
 class TestParseDate:
@@ -175,6 +176,16 @@ class TestCheckLinks:
         assert check_links([accounts, entries, lines]) == [
             Error(path, 3, "series A, number 2 not found in entries"),
             Error(path, 3, "account 1931 not found in accounts"),
+        ]
+
+
+    def test_two_tables_with_the_same_name(self, tmp_path: Path) -> None:
+        accounts, _ = _read(tmp_path, "accounts", f"{ACCOUNTS}1930,Bank,balance\r\n")
+        bad, _ = _read(tmp_path, "balance_sheet", "account,amount\r\n1931,1.00\r\n")
+        good, _ = _read(tmp_path, "balance_sheet", "account,amount\r\n1930,1.00\r\n")
+        message = "account 1931 not found in accounts"
+        assert check_links([accounts, bad, good]) == [
+            Error(tmp_path / "balance_sheet.csv", 2, message)
         ]
 
 

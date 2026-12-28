@@ -1,90 +1,21 @@
 """Tests that run whole commands and look at what they leave behind."""
-# pylint: disable=missing-class-docstring,missing-function-docstring,redefined-outer-name
+# pylint: disable=missing-class-docstring,missing-function-docstring
 
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+from helpers import BOOKS_ARGS, replace
 
 from redvis.cli import main
 
-FILES = {
-    "accounts.csv": (
-        "number,name,statement\r\n"
-        "1930,Bank,balance\r\n"
-        "2010,Equity,balance\r\n"
-        "2440,Unpaid invoices,balance\r\n"
-        "3001,Sales,income\r\n"
-        "5010,Rent,income\r\n"
-        "6212,Phone,income\r\n"
-    ),
-    "a_entries.csv": (
-        "series,number,date,description,document\r\n"
-        "A,1,2026-01-01,Sale,documents/sale.pdf\r\n"
-        "A,2,2026-06-30,Rent,\r\n"
-        "A,3,2026-12-31,Rent,\r\n"
-    ),
-    "b_entries.csv": (
-        "series,number,date,description,document\r\n"
-        "B,1,2026-02-01,Phone bill,\r\n"
-        "B,2,2026-02-02,Phone bill refunded,\r\n"
-        "B,3,2026-02-03,Old invoice paid,\r\n"
-    ),
-    "a_lines.csv": (
-        "series,number,account,amount,description\r\n"
-        "A,1,3001,-500.00,\r\n"
-        "A,1,1930,500.00,\r\n"
-        "A,2,5010,60.10,\r\n"
-        "A,2,1930,-60.10,\r\n"
-        "A,3,5010,60.20,\r\n"
-        "A,3,1930,-60.20,\r\n"
-    ),
-    "b_lines.csv": (
-        "series,number,account,amount,description\r\n"
-        "B,1,6212,125.00,\r\n"
-        "B,1,1930,-125.00,\r\n"
-        "B,2,6212,-125.00,\r\n"
-        "B,2,1930,125.00,\r\n"
-        "B,3,2440,30.00,\r\n"
-        "B,3,1930,-30.00,\r\n"
-    ),
-    "opening.csv": (
-        "account,amount\r\n"
-        "1930,1000.00\r\n"
-        "2010,-970.00\r\n"
-        "2440,-30.00\r\n"
-    ),
-    "documents/sale.pdf": "",
-}
-BOOKS_ARGS = [
-    *("--begin", "2026-01-01", "--end", "2026-12-31"),
-    *("--accounts", "accounts.csv"),
-    *("--entries", "a_entries.csv", "b_entries.csv"),
-    *("--lines", "a_lines.csv", "b_lines.csv"),
-]
 INCOME_STATEMENT = ["accounting", "income-statement", *BOOKS_ARGS]
 BALANCE_SHEET = ["accounting", "balance-sheet", *BOOKS_ARGS, "--opening", "opening.csv"]
 OUTPUTS = [
     (INCOME_STATEMENT, b"account,amount\r\n3001,-500.00\r\n5010,120.30\r\n"),
     (BALANCE_SHEET, b"account,amount\r\n1930,1349.70\r\n2010,-970.00\r\n"),
 ]
-
-
-@pytest.fixture
-def books(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Return a directory with correct books, which is also the current one."""
-    for name, content in FILES.items():
-        (tmp_path / name).parent.mkdir(exist_ok=True)
-        (tmp_path / name).write_bytes(content.encode())
-    monkeypatch.chdir(tmp_path)
-    return tmp_path
-
-
-def _replace(path: Path, old: str, new: str) -> None:
-    content = path.read_bytes()
-    assert old.encode() in content
-    path.write_bytes(content.replace(old.encode(), new.encode()))
 
 
 @pytest.mark.parametrize(("args", "expected"), OUTPUTS)
@@ -173,7 +104,7 @@ def test_error_in_books(
     expected: list[str],
 ) -> None:
     name, old, new = change
-    _replace(books / name, old, new)
+    replace(books / name, old, new)
     _check_failure(books, capsys, args, expected)
 
 
@@ -194,7 +125,7 @@ def test_gap_in_numbering(
     expected: str,
 ) -> None:
     for name in ("b_entries.csv", "b_lines.csv"):
-        _replace(books / name, *change)
+        replace(books / name, *change)
     assert main([*args, "-o", "out.csv"]) == 1
     assert capsys.readouterr().err.splitlines()[0] == f"b_entries.csv:{expected}"
     assert not (books / "out.csv").exists()
@@ -222,7 +153,7 @@ class TestOpeningBalanceSheet:
         account: str,
         message: str,
     ) -> None:
-        _replace(books / "opening.csv", "2010,", f"{account},")
+        replace(books / "opening.csv", "2010,", f"{account},")
         assert main([*BALANCE_SHEET, "-o", "out.csv"]) == 1
         lines = capsys.readouterr().err.splitlines()
         assert lines[0] == f"opening.csv:3: error: {message}"
@@ -231,7 +162,7 @@ class TestOpeningBalanceSheet:
     def test_open_year_is_only_a_warning(
         self, books: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        _replace(books / "opening.csv", "-970.00", "-870.00")
+        replace(books / "opening.csv", "-970.00", "-870.00")
         assert main([*BALANCE_SHEET, "-o", "out.csv"]) == 0
         assert capsys.readouterr() == (
             "",
@@ -243,8 +174,8 @@ class TestOpeningBalanceSheet:
     def test_warning_is_shown_with_errors(
         self, books: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        _replace(books / "opening.csv", "-970.00", "-870.00")
-        _replace(books / "a_lines.csv", "3001,-500.00", "3001,-490.00")
+        replace(books / "opening.csv", "-970.00", "-870.00")
+        replace(books / "a_lines.csv", "3001,-500.00", "3001,-490.00")
         assert main(BALANCE_SHEET) == 1
         kinds = [line.split(": ")[1] for line in capsys.readouterr().err.splitlines()]
         assert kinds == ["error", "warning"]

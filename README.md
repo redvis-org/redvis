@@ -10,7 +10,8 @@ redvis aims to be a general-purpose plain text accounting tool, with
 country-specific functionality in *country packs*. The first one is Sweden.
 
 > **Status:** early pre-alpha. The only working commands so far make
-> an income statement and a balance sheet, and the file format is a draft.
+> an income statement, a balance sheet and a SIE file, and the file format
+> is a draft.
 
 ## Installation
 

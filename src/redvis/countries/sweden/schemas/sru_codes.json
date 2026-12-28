@@ -1,0 +1,40 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
+  "fields": [
+    {
+      "name": "account",
+      "type": "string",
+      "description": "The account number.",
+      "example": "1930",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "description": "The SRU code of a field in the tax return that the account belongs to.",
+      "example": "7281",
+      "constraints": {
+        "required": true
+      }
+    }
+  ],
+  "primaryKey": [
+    "account",
+    "code"
+  ],
+  "foreignKeys": [
+    {
+      "fields": [
+        "account"
+      ],
+      "reference": {
+        "resource": "accounts",
+        "fields": [
+          "number"
+        ]
+      }
+    }
+  ]
+}

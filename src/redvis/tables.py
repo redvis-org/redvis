@@ -1,6 +1,7 @@
-"""Read and write CSV files that follow a table definition in ``schemas/``.
+"""Read and write CSV files that follow a table definition.
 
-The definitions are standard Table Schemas. Only the parts of the standard that
+The definitions are in ``schemas/``, here and in the packages of country packs.
+They are standard Table Schemas. Only the parts of the standard that
 they use are supported; anything else in a definition raises an exception.
 """
 
@@ -123,19 +124,20 @@ def _load_field(definition: dict[str, Any]) -> Field:
     )
 
 
-def load_schema(name: str) -> Schema:
+def load_schema(name: str, package: str = "redvis") -> Schema:
     """Load the definition of a table.
 
     Args:
         name: Name of the table, e.g. "entries".
+        package: The package that defines the table.
 
     Returns:
-        The definition from ``schemas/<name>.json``.
+        The definition from ``schemas/<name>.json`` in the package.
 
     Raises:
         ValueError: If the definition uses something that is not supported.
     """
-    path = files("redvis") / "schemas" / f"{name}.json"
+    path = files(package) / "schemas" / f"{name}.json"
     definition = json.loads(path.read_text(encoding="utf-8"))
     unknown = definition.keys() - {"$schema", "fields", "primaryKey", "foreignKeys"}
     if unknown:
@@ -260,18 +262,21 @@ def _describe(fields: Iterable[str], values: Iterable[Value]) -> str:
     return ", ".join(f"{field} {value}" for field, value in zip(fields, values))
 
 
-def read_table(name: str, paths: Iterable[Path], errors: list[Error]) -> Table:
+def read_table(
+    name: str, paths: Iterable[Path], errors: list[Error], package: str = "redvis"
+) -> Table:
     """Read a table and check it against its definition.
 
     Args:
         name: Name of the table, e.g. "entries".
         paths: The files that together make up the table.
         errors: List that every error found is added to.
+        package: The package that defines the table.
 
     Returns:
         The table, without the rows that have errors.
     """
-    schema = load_schema(name)
+    schema = load_schema(name, package)
     rows: list[Row] = []
     seen_files: set[Path] = set()
     for path in paths:
@@ -302,9 +307,12 @@ def check_links(tables: Iterable[Table]) -> list[Error]:
     Returns:
         The errors found.
     """
+    tables = list(tables)
+    # Several tables can have the same name, such as two balance sheets, but not
+    # the tables that others refer to.
     by_name = {table.schema.name: table for table in tables}
     errors: list[Error] = []
-    for table in by_name.values():
+    for table in tables:
         for link in table.schema.links:
             known = {row.key(link.table_fields) for row in by_name[link.table].rows}
             for row in table.rows:

@@ -3,9 +3,10 @@
 import json
 from importlib.resources import files
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from docutils import nodes
+from docutils.parsers.rst import directives
 from sphinx.application import Sphinx
 from sphinx.util.docutils import SphinxDirective
 from sphinx.util.typing import ExtensionMetadata
@@ -68,13 +69,18 @@ def to_markdown(schema: dict[str, Any]) -> str:
 
 
 class TableSchema(SphinxDirective):
-    """Document the table named by the argument."""
+    """Document the table named by the argument.
+
+    The ``package`` option is the package that defines it, by default ``redvis``.
+    """
 
     required_arguments = 1
+    option_spec: ClassVar[dict[str, Any]] = {"package": directives.unchanged_required}
 
     def run(self) -> list[nodes.Node]:
         """Return the generated documentation."""
-        path = Path(str(files("redvis") / "schemas" / f"{self.arguments[0]}.json"))
+        package = files(self.options.get("package", "redvis"))
+        path = Path(str(package / "schemas" / f"{self.arguments[0]}.json"))
         self.env.note_dependency(str(path))
         schema = json.loads(path.read_text(encoding="utf-8"))
         return self.parse_text_to_nodes(to_markdown(schema))

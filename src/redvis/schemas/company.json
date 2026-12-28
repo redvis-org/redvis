@@ -1,0 +1,50 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
+  "fields": [
+    {
+      "name": "name",
+      "type": "string",
+      "description": "The legal name of the company.",
+      "example": "Example AB",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "registration_number",
+      "type": "string",
+      "description": "The number that identifies the company in its country.",
+      "example": "556334-3689"
+    },
+    {
+      "name": "contact",
+      "type": "string",
+      "description": "The name of the contact person.",
+      "example": "Alice Andersson"
+    },
+    {
+      "name": "address",
+      "type": "string",
+      "description": "The street address or box.",
+      "example": "Storgatan 1"
+    },
+    {
+      "name": "postal_code",
+      "type": "string",
+      "description": "The postal code.",
+      "example": "111 22"
+    },
+    {
+      "name": "city",
+      "type": "string",
+      "description": "The city.",
+      "example": "Stockholm"
+    },
+    {
+      "name": "phone",
+      "type": "string",
+      "description": "The phone number.",
+      "example": "08-123 456"
+    }
+  ]
+}

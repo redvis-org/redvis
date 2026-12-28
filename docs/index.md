@@ -7,7 +7,8 @@ country-specific functionality in *country packs*. The first one is Sweden.
 
 :::{warning}
 redvis is in early pre-alpha. The only working commands so far make an income
-statement and a balance sheet, and the file format described here is a draft.
+statement, a balance sheet and a SIE file, and the file format described here is a
+draft.
 :::
 
 ```{toctree}
@@ -22,4 +23,11 @@ usage
 
 spec/entries
 spec/tables
+```
+
+```{toctree}
+:caption: Country packs
+:maxdepth: 2
+
+sweden/index
 ```

@@ -1,7 +1,7 @@
 """Read the books of a period and check that they are correct."""
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date as Date
 from decimal import Decimal
@@ -12,13 +12,36 @@ from redvis.tables import Row, Table, Value, check_links, read_table
 
 
 @dataclass(frozen=True)
-class Books:
-    """The books of a period, free from errors."""
+class Sources:
+    """The period of some books, and the files they are in."""
 
+    begin: Date
+    end: Date
+    accounts: Path
+    entries: Sequence[Path]
+    lines: Sequence[Path]
+    opening: Path | None = None
+    previous_opening: Path | None = None
+    previous_income: Path | None = None
+
+
+@dataclass(frozen=True)
+class Books:
+    """The books of a period, free from errors.
+
+    ``opening`` is the opening balance sheet of the period, ``previous_opening``
+    that of the period before, and ``previous_income`` the income statement of the
+    period before. They are empty if there are none.
+    """
+
+    begin: Date
+    end: Date
     accounts: list[Row]
     entries: list[Row]
     lines: list[Row]
     opening: list[Row]
+    previous_opening: list[Row]
+    previous_income: list[Row]
     warnings: list[Diagnostic]
 
 
@@ -71,79 +94,96 @@ def _check_numbering(entries: Iterable[Row]) -> list[Error]:
     return errors
 
 
-def _check_balance_sheet(
-    path: Path, balance_sheet: Iterable[Row], accounts: Iterable[Row]
-) -> list[Diagnostic]:
-    """Check that a balance sheet has only balance sheet accounts and sums to zero."""
-    income_accounts = {
+def _check_statement(
+    rows: Iterable[Row], accounts: Iterable[Row], statement: str, name: str
+) -> list[Error]:
+    """Check that a statement has only accounts that belong to it."""
+    other_accounts = {
         account.get("number", str)
         for account in accounts
-        if account.get("statement", str) == "income"
+        if account.get("statement", str) != statement
     }
-    result: list[Diagnostic] = []
-    total = Decimal(0)
-    for row in balance_sheet:
-        total += row.get("amount", Decimal)
-        account = row.get("account", str)
-        if account in income_accounts:
-            result.append(row.error(f"account {account} is not a balance sheet account"))
-    if total != 0:
-        message = f"sums to {total:.2f}, not zero, so that year may not be closed"
-        result.append(FileWarning(path, None, message))
-    return result
+    return [
+        row.error(f"account {row.get('account', str)} is not {name} account")
+        for row in rows
+        if row.get("account", str) in other_accounts
+    ]
+
+
+def _check_sum(path: Path, balance_sheet: Iterable[Row]) -> list[FileWarning]:
+    """Check that an opening balance sheet sums to zero."""
+    total = sum((row.get("amount", Decimal) for row in balance_sheet), Decimal(0))
+    if total == 0:
+        return []
+    message = f"sums to {total:.2f}, not zero, so that year may not be closed"
+    return [FileWarning(path, None, message)]
 
 
 def read_books(
-    accounts: Path,
-    entries: Iterable[Path],
-    lines: Iterable[Path],
+    sources: Sources,
     *,
-    begin: Date,
-    end: Date,
-    opening: Path | None = None,
+    related: Sequence[Table] = (),
+    errors: Sequence[Error] = (),
 ) -> Books:
     """Read the books of a period.
 
     Args:
-        accounts: The accounts file.
-        entries: The files that make up the entries table.
-        lines: The files that make up the lines table.
-        begin: First day of the period.
-        end: Last day of the period.
-        opening: The opening balance sheet file, if any.
+        sources: The period, and the files to read.
+        related: Other tables, already read, that may refer to the accounts, entries
+            or lines. Their links are checked together with the rest.
+        errors: Errors already found in other files. They are reported together with
+            those in the books.
 
     Returns:
         The books, free from errors but possibly with warnings.
 
     Raises:
-        RedvisError: If there is any error in the files.
+        RedvisError: If there is any error.
     """
-    errors: list[Error] = []
-    accounts_table = read_table("accounts", [accounts], errors)
-    entries_table = read_table("entries", entries, errors)
-    lines_table = read_table("lines", lines, errors)
-    tables: list[Table] = [accounts_table, entries_table, lines_table]
-    opening_rows: list[Row] = []
-    if opening is not None:
-        tables.append(read_table("balance_sheet", [opening], errors))
-        opening_rows = tables[-1].rows
-    # The other checks would only repeat errors that are already found.
-    if errors:
-        raise RedvisError(errors)
+    all_errors = list(errors)
+    accounts = read_table("accounts", [sources.accounts], all_errors)
+    entries = read_table("entries", sources.entries, all_errors)
+    lines = read_table("lines", sources.lines, all_errors)
 
+    def read_optional(name: str, path: Path | None) -> Table:
+        return read_table(name, [] if path is None else [path], all_errors)
+
+    opening = read_optional("balance_sheet", sources.opening)
+    previous_opening = read_optional("balance_sheet", sources.previous_opening)
+    previous_income = read_optional("income_statement", sources.previous_income)
+
+    # The other checks would only repeat errors that are already found.
+    if all_errors:
+        raise RedvisError(all_errors)
+
+    statements = [opening, previous_opening, previous_income]
     diagnostics: list[Diagnostic] = [
-        *check_links(tables),
-        *_check_entries(entries_table.rows, lines_table.rows, begin, end),
-        *_check_numbering(entries_table.rows),
+        *check_links([accounts, entries, lines, *statements, *related]),
+        *_check_entries(entries.rows, lines.rows, sources.begin, sources.end),
+        *_check_numbering(entries.rows),
     ]
-    if opening is not None:
-        diagnostics += _check_balance_sheet(opening, opening_rows, accounts_table.rows)
+    for path, table in (
+        (sources.opening, opening),
+        (sources.previous_opening, previous_opening),
+    ):
+        if path is not None:
+            diagnostics += _check_statement(
+                table.rows, accounts.rows, "balance", "a balance sheet"
+            )
+            diagnostics += _check_sum(path, table.rows)
+    diagnostics += _check_statement(
+        previous_income.rows, accounts.rows, "income", "an income statement"
+    )
     if any(isinstance(diagnostic, Error) for diagnostic in diagnostics):
         raise RedvisError(diagnostics)
     return Books(
-        accounts=accounts_table.rows,
-        entries=entries_table.rows,
-        lines=lines_table.rows,
-        opening=opening_rows,
+        begin=sources.begin,
+        end=sources.end,
+        accounts=accounts.rows,
+        entries=entries.rows,
+        lines=lines.rows,
+        opening=opening.rows,
+        previous_opening=previous_opening.rows,
+        previous_income=previous_income.rows,
         warnings=diagnostics,
     )
