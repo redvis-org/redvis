@@ -49,6 +49,20 @@ The closing balance sheet of one year is the opening balance sheet of the next.
 ```{table_schema} income_statement
 ```
 
+## Other rules
+
+Some rules cannot be expressed in the definitions. redvis checks these too:
+
+- Every entry has lines, and they sum to zero.
+- The date of every entry is within the period that the books are for.
+- The numbers in each series start at 1 and have no gaps.
+- If an entry has a source document, the file exists.
+- A balance sheet has only accounts that belong to the balance sheet.
+
+There is a warning if an opening balance sheet does not sum to zero. This is
+normal until the year before is closed, because its result is not yet part of
+equity.
+
 [Data Package]: https://datapackage.org/
 [definitions]: https://github.com/redvis-org/redvis/tree/main/src/redvis/schemas
 [Table Schema]: https://datapackage.org/standard/table-schema/

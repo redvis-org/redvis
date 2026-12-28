@@ -2,14 +2,15 @@
 
 import argparse
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import date as Date
+from decimal import Decimal
 from pathlib import Path
 
 from redvis import __version__
-from redvis.accounting.books import read_books
-from redvis.accounting.income_statement import income_statement
-from redvis.errors import Error, RedvisError
+from redvis.accounting.books import Books, read_books
+from redvis.accounting.statements import balance_sheet, income_statement
+from redvis.errors import Diagnostic, Error, RedvisError
 from redvis.tables import format_table, parse_date
 
 
@@ -32,13 +33,38 @@ def _write_output(text: str, path: Path | None) -> None:
         raise RedvisError([Error(path, None, e.strerror or str(e))]) from e
 
 
-def _income_statement(args: argparse.Namespace) -> None:
+def _print_diagnostics(diagnostics: Iterable[Diagnostic]) -> None:
+    for diagnostic in diagnostics:
+        print(diagnostic, file=sys.stderr)
+
+
+def _read_books(args: argparse.Namespace, opening: Path | None = None) -> Books:
+    """Read the books that the arguments say, and print any warnings."""
     books = read_books(
-        args.accounts, args.entries, args.lines, begin=args.begin, end=args.end
+        args.accounts,
+        args.entries,
+        args.lines,
+        begin=args.begin,
+        end=args.end,
+        opening=opening,
     )
-    totals = income_statement(books)
+    _print_diagnostics(books.warnings)
+    return books
+
+
+def _write_statement(name: str, totals: dict[str, Decimal], path: Path | None) -> None:
     rows = [(account, f"{total:.2f}") for account, total in totals.items()]
-    _write_output(format_table("income_statement", rows), args.output)
+    _write_output(format_table(name, rows), path)
+
+
+def _income_statement(args: argparse.Namespace) -> None:
+    books = _read_books(args)
+    _write_statement("income_statement", income_statement(books), args.output)
+
+
+def _balance_sheet(args: argparse.Namespace) -> None:
+    books = _read_books(args, args.opening)
+    _write_statement("balance_sheet", balance_sheet(books), args.output)
 
 
 def _add_books_args(parser: argparse.ArgumentParser) -> None:
@@ -78,6 +104,16 @@ def _add_books_args(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _add_output_arg(parser: argparse.ArgumentParser, what: str) -> None:
+    parser.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        metavar="FILE",
+        help=f"{what} file to write (default: stdout).",
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Return the parser for the whole command line."""
     parser = argparse.ArgumentParser(
@@ -97,14 +133,25 @@ def build_parser() -> argparse.ArgumentParser:
         "of each income statement account, except those that are zero.",
     )
     _add_books_args(command)
+    _add_output_arg(command, "Income statement")
+    command.set_defaults(run=_income_statement)
+
+    command = commands.add_parser(
+        "balance-sheet",
+        help="Make the balance sheet at the end of a period.",
+        description="Make the balance sheet at the end of a period. The output has the "
+        "balance of each balance sheet account, except those that are zero.",
+    )
+    _add_books_args(command)
     command.add_argument(
-        "-o",
-        "--output",
+        "--opening",
         type=Path,
         metavar="FILE",
-        help="Income statement file to write (default: stdout).",
+        help="Balance sheet file at the start of the period. Leave it out for a new "
+        "business.",
     )
-    command.set_defaults(run=_income_statement)
+    _add_output_arg(command, "Balance sheet")
+    command.set_defaults(run=_balance_sheet)
 
     return parser
 
@@ -128,7 +175,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         args.run(args)
     except RedvisError as e:
-        for error in e.errors:
-            print(error, file=sys.stderr)
+        _print_diagnostics(e.diagnostics)
         return 1
     return 0
