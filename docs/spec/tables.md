@@ -7,6 +7,9 @@ This page is a draft.
 Each table is a CSV file with a header row. The entries, lines and documents
 tables can each be split into several files, for example one per series.
 
+The files are in UTF-8, with the columns in the order shown here. Amounts have a
+decimal point and at most two decimals, such as `-125.00`.
+
 ## Accounts
 
 ```{table_schema} accounts

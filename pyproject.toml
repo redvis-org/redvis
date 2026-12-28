@@ -37,7 +37,32 @@ source = "vcs"
 # Rebuild when the commit or tags change, so the version stays current.
 cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
 
+[tool.ty.src]
+include = ["src", "tests"]
+
+[tool.ty.rules]
+missing-type-argument = "error"
+
+[tool.ruff.lint]
+extend-select = ["ANN"]
+
+[tool.pylint.design]
+max-args = 10
+max-locals = 20
+
+[tool.pylint.messages_control]
+disable = ["too-few-public-methods"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 [dependency-groups]
+dev = [
+    "pylint",
+    "pytest",
+    "ruff",
+    "ty",
+]
 docs = [
     "furo>=2025.12.19",
     "myst-parser>=5.2.1",

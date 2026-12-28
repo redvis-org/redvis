@@ -23,13 +23,13 @@ def _code(names: list[str], separator: str = " and ") -> str:
     return separator.join([", ".join(first), last] if first else [last])
 
 
-def _rule(name: str, value: Any) -> str:
-    match name:
-        case "required":
+def _rule(name: str, value: bool | int | list[str]) -> str:
+    match name, value:
+        case "required", bool():
             return "required" if value else ""
-        case "minimum":
+        case "minimum", int():
             return f"at least {value}"
-        case "enum":
+        case "enum", list():
             return _code(value, " or ")
         case _:
             raise ValueError(f"No documentation for constraint {name!r}")
