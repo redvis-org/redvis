@@ -40,7 +40,7 @@ does not use that term.
 
 ## Plus and minus
 
-The sign of an amount says who owes whom:
+For assets, debts and equity, the sign of an amount says who owes whom:
 
 - **Plus is debit**, from Latin *debere*, "to owe". The account owes the
   business.
@@ -52,11 +52,14 @@ The sign of an amount says who owes whom:
 | Assets          | plus     | The bank owes the business the money in the account. |
 | Debts           | minus    | The business owes its lenders and suppliers.         |
 | Equity          | minus    | The business owes its owners.                        |
-| Income          | minus    | It increases what the business owes its owners.      |
-| Costs           | plus     | They reduce what the business owes its owners.       |
 
-A sale of 100 that is paid to the bank is therefore two lines, which sum to
-zero:
+Income and costs are changes in equity, recorded in accounts of their own during
+the year. Income increases equity, so it is normally minus, like equity. Costs
+reduce equity, so they are normally plus.
+
+A sale of 100 that is paid to the bank is therefore two lines. The bank owes the
+business 100 more, and since nobody else has a claim on that money, the business
+owes its owners 100 more. The lines sum to zero:
 
 | Account | Amount  |
 | ------- | ------- |
