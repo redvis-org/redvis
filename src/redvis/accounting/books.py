@@ -108,6 +108,15 @@ def _check_entries(
     return errors
 
 
+def _check_descriptions(entries: Iterable[Row]) -> list[FileWarning]:
+    """Check that each entry has a description."""
+    return [
+        FileWarning(entry.path, entry.line, f"{_name(entry)} has no description")
+        for entry in entries
+        if entry.values["description"] is None
+    ]
+
+
 def _check_numbering(entries: Iterable[Row]) -> list[Error]:
     """Check that the numbers of each series start at 1 and have no gaps."""
     by_series: dict[str, list[Row]] = defaultdict(list)
@@ -197,6 +206,7 @@ def read_books(
         *_check_entries(entries.rows, lines.rows, sources.begin, sources.end),
         *_check_documents(entries.rows, documents.rows),
         *_check_numbering(entries.rows),
+        *_check_descriptions(entries.rows),
     ]
     for path, table in (
         (sources.opening, opening),

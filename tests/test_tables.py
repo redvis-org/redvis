@@ -103,7 +103,7 @@ class TestReadTable:
 
     def test_reports_every_error(self, tmp_path: Path) -> None:
         _, errors = _read(tmp_path, "entries", f"{ENTRIES},x,,,\r\nA,1,x,Phone,\r\n")
-        assert [error.split(":")[0] for error in errors] == ["2", "2", "2", "2", "3"]
+        assert [error.split(":")[0] for error in errors] == ["2", "2", "2", "3"]
 
     @pytest.mark.parametrize("header", ["", "number,name\r\n", "name,number,statement\r\n"])
     def test_bad_header(self, tmp_path: Path, header: str) -> None:

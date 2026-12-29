@@ -33,10 +33,7 @@
       "name": "description",
       "type": "string",
       "description": "What the entry as a whole is about.",
-      "example": "Phone bill",
-      "constraints": {
-        "required": true
-      }
+      "example": "Phone bill"
     },
     {
       "name": "document",

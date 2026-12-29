@@ -130,6 +130,16 @@ def test_new_business_with_only_a_name(books: Path) -> None:
     assert not any(" -1 " in line for line in _export(books) if line[1:4] == "RAR")
 
 
+def test_missing_description(
+    books: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    replace(books / "b_entries.csv", "Phone bill,", ",")
+    assert '#VER B 1 20260201 ""' in _export(books)
+    assert capsys.readouterr().err == (
+        "b_entries.csv:2: warning: entry B 1 has no description\n"
+    )
+
+
 @pytest.mark.parametrize(
     ("args", "expected"),
     [

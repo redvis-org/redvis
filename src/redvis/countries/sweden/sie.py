@@ -152,7 +152,7 @@ def _entries(books: Books) -> list[str]:
     ):
         records.append(
             f"#VER {_code(entry.get('series', str))} {entry.get('number', int)} "
-            f"{_date(entry.get('date', Date))} {_text(entry.get('description', str))}"
+            f"{_date(entry.get('date', Date))} {_text(entry.values['description'])}"
         )
         records.append("{")
         for line in lines[entry.key(("series", "number"))]:

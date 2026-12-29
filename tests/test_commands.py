@@ -160,6 +160,22 @@ def test_gap_in_numbering(
     assert not (books / "out.csv").exists()
 
 
+@pytest.mark.parametrize(("args", "expected"), OUTPUTS)
+def test_missing_description_is_only_a_warning(
+    books: Path,
+    capsys: pytest.CaptureFixture[str],
+    args: list[str],
+    expected: bytes,
+) -> None:
+    replace(books / "b_entries.csv", "Phone bill,", ",")
+    assert main([*args, "-o", "out.csv"]) == 0
+    assert capsys.readouterr() == (
+        "",
+        "b_entries.csv:2: warning: entry B 1 has no description\n",
+    )
+    assert (books / "out.csv").read_bytes() == expected
+
+
 def test_document_is_relative_to_its_file(books: Path) -> None:
     (books / "tables").mkdir()
     (books / "more_documents.csv").rename(books / "tables" / "more_documents.csv")

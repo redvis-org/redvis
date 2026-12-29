@@ -71,9 +71,13 @@ Some rules cannot be expressed in the definitions. redvis checks these too:
   statement only those that belong to the income statement.
 - The company table has exactly one row.
 
-There is a warning if an opening balance sheet does not sum to zero. This is
-normal until the year before is closed, because its result is not yet part of
-equity.
+If any of these rules is broken, there is an error and no output. There is only a
+warning, and the output is still written, if:
+
+- An entry has no description. Every entry should have one, but books from other
+  programs may lack it.
+- An opening balance sheet does not sum to zero. This is normal until the year
+  before is closed, because its result is not yet part of equity.
 
 [Data Package]: https://datapackage.org/
 [definitions]: https://github.com/redvis-org/redvis/tree/main/src/redvis/schemas
