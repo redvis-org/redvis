@@ -32,7 +32,8 @@ decimal point and at most two decimals, such as `-125.00`.
 
 ## Documents
 
-Documents that belong to an entry in addition to its source document.
+Documents that belong to an entry in addition to its source document, which is in
+the entries table. This table is optional.
 
 ```{table_schema} documents
 ```
@@ -63,7 +64,9 @@ Some rules cannot be expressed in the definitions. redvis checks these too:
 - Every entry has lines, and they sum to zero.
 - The date of every entry is within the period that the books are for.
 - The numbers in each series start at 1 and have no gaps.
-- If an entry has a source document, the file exists.
+- Every source document and every additional document exists.
+- An entry with additional documents has a source document.
+- The source document of an entry is not also one of its additional documents.
 - A balance sheet has only accounts that belong to the balance sheet, and an income
   statement only those that belong to the income statement.
 - The company table has exactly one row.

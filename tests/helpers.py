@@ -15,7 +15,7 @@ FILES = {
     "a_entries.csv": (
         "series,number,date,description,document\r\n"
         "A,1,2026-01-01,Sale,documents/sale.pdf\r\n"
-        "A,2,2026-06-30,Rent,\r\n"
+        "A,2,2026-06-30,Rent,documents/rent.pdf\r\n"
         "A,3,2026-12-31,Rent,\r\n"
     ),
     "b_entries.csv": (
@@ -42,6 +42,14 @@ FILES = {
         "B,3,2440,30.00,\r\n"
         "B,3,1930,-30.00,\r\n"
     ),
+    "documents.csv": (
+        "series,number,document\r\n"
+        "A,1,documents/payment.pdf\r\n"
+    ),
+    "more_documents.csv": (
+        "series,number,document\r\n"
+        "A,2,documents/reminder.pdf\r\n"
+    ),
     "opening.csv": (
         "account,amount\r\n"
         "1930,1000.00\r\n"
@@ -49,12 +57,16 @@ FILES = {
         "2440,-30.00\r\n"
     ),
     "documents/sale.pdf": "",
+    "documents/rent.pdf": "",
+    "documents/payment.pdf": "",
+    "documents/reminder.pdf": "",
 }
 BOOKS_ARGS = [
     *("--begin", "2026-01-01", "--end", "2026-12-31"),
     *("--accounts", "accounts.csv"),
     *("--entries", "a_entries.csv", "b_entries.csv"),
     *("--lines", "a_lines.csv", "b_lines.csv"),
+    *("--documents", "documents.csv", "more_documents.csv"),
 ]
 
 

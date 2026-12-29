@@ -54,6 +54,14 @@ def add_books_args(parser: argparse.ArgumentParser) -> None:
         metavar="FILE",
         help="Lines files.",
     )
+    parser.add_argument(
+        "--documents",
+        type=Path,
+        nargs="+",
+        default=[],
+        metavar="FILE",
+        help="Documents files, if there are any. Every document must exist.",
+    )
 
 
 def add_opening_arg(parser: argparse.ArgumentParser) -> None:
@@ -91,6 +99,7 @@ def sources_from(args: argparse.Namespace) -> Sources:
         accounts=args.accounts,
         entries=args.entries,
         lines=args.lines,
+        documents=args.documents,
         opening=getattr(args, "opening", None),
         previous_opening=getattr(args, "previous_opening", None),
         previous_income=getattr(args, "previous_income", None),

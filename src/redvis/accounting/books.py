@@ -20,6 +20,7 @@ class Sources:
     accounts: Path
     entries: Sequence[Path]
     lines: Sequence[Path]
+    documents: Sequence[Path] = ()
     opening: Path | None = None
     previous_opening: Path | None = None
     previous_income: Path | None = None
@@ -49,10 +50,46 @@ def _name(entry: Row) -> str:
     return f"entry {entry.get('series', str)} {entry.get('number', int)}"
 
 
+def _document_path(row: Row) -> Path | None:
+    """Return the path to the document that a row names, or None if it has none."""
+    document = row.values["document"]
+    return None if document is None else row.path.parent / str(document)
+
+
+def _check_documents(entries: Sequence[Row], documents: Sequence[Row]) -> list[Error]:
+    """Check the source documents of entries, and their additional documents."""
+    errors: list[Error] = []
+    for row in [*entries, *documents]:
+        path = _document_path(row)
+        if path is not None and not path.is_file():
+            errors.append(row.error(f"document {row.values['document']} not found"))
+
+    additional: dict[tuple[Value, ...], list[Row]] = defaultdict(list)
+    for document in documents:
+        additional[document.key(("series", "number"))].append(document)
+    for entry in entries:
+        rows = additional.get(entry.key(("series", "number")), [])
+        source = _document_path(entry)
+        if source is None:
+            if rows:
+                message = f"{_name(entry)} has additional documents but no source document"
+                errors.append(entry.error(message, rows[0].note("additional document here")))
+            continue
+        for row in rows:
+            path = _document_path(row)
+            if path is not None and path.resolve() == source.resolve():
+                message = (
+                    f"document {row.values['document']} is already the source document "
+                    f"of {_name(entry)}"
+                )
+                errors.append(row.error(message, entry.note("source document here")))
+    return errors
+
+
 def _check_entries(
     entries: Iterable[Row], lines: Iterable[Row], begin: Date, end: Date
 ) -> list[Error]:
-    """Check each entry: its date, its document and that its lines sum to zero."""
+    """Check each entry: its date and that its lines sum to zero."""
     sums: dict[tuple[Value, ...], Decimal] = {}
     for line in lines:
         key = line.key(("series", "number"))
@@ -63,9 +100,6 @@ def _check_entries(
         date = entry.get("date", Date)
         if not begin <= date <= end:
             errors.append(entry.error(f"date {date} is not within {begin} to {end}"))
-        document = entry.values["document"]
-        if document is not None and not (entry.path.parent / str(document)).is_file():
-            errors.append(entry.error(f"document {document} not found"))
         total = sums.get(entry.key(("series", "number")))
         if total is None:
             errors.append(entry.error(f"{_name(entry)} has no lines"))
@@ -144,6 +178,7 @@ def read_books(
     accounts = read_table("accounts", [sources.accounts], all_errors)
     entries = read_table("entries", sources.entries, all_errors)
     lines = read_table("lines", sources.lines, all_errors)
+    documents = read_table("documents", sources.documents, all_errors)
 
     def read_optional(name: str, path: Path | None) -> Table:
         return read_table(name, [] if path is None else [path], all_errors)
@@ -158,8 +193,9 @@ def read_books(
 
     statements = [opening, previous_opening, previous_income]
     diagnostics: list[Diagnostic] = [
-        *check_links([accounts, entries, lines, *statements, *related]),
+        *check_links([accounts, entries, lines, documents, *statements, *related]),
         *_check_entries(entries.rows, lines.rows, sources.begin, sources.end),
+        *_check_documents(entries.rows, documents.rows),
         *_check_numbering(entries.rows),
     ]
     for path, table in (

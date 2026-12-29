@@ -87,6 +87,35 @@ def _check_failure(
             ["a_entries.csv:2: error: document documents/sales.pdf not found"],
         ),
         (
+            ("more_documents.csv", "reminder.pdf", "missing.pdf"),
+            ["more_documents.csv:2: error: document documents/missing.pdf not found"],
+        ),
+        (
+            ("more_documents.csv", "documents/reminder.pdf", "documents"),
+            ["more_documents.csv:2: error: document documents not found"],
+        ),
+        (
+            ("more_documents.csv", "A,2,", "A,9,"),
+            ["more_documents.csv:2: error: series A, number 9 not found in entries"],
+        ),
+        (
+            ("a_entries.csv", "documents/rent.pdf", ""),
+            [
+                "a_entries.csv:3: error: "
+                + "entry A 2 has additional documents but no source document",
+                "more_documents.csv:2: note: additional document here",
+            ],
+        ),
+        (
+            # Another way to write the path to the same file.
+            ("more_documents.csv", "reminder.pdf", "../documents/rent.pdf"),
+            [
+                "more_documents.csv:2: error: document documents/../documents/rent.pdf "
+                + "is already the source document of entry A 2",
+                "a_entries.csv:3: note: source document here",
+            ],
+        ),
+        (
             ("a_lines.csv", "500.00", "x"),
             [
                 f"a_lines.csv:{line}: error: "
@@ -129,6 +158,27 @@ def test_gap_in_numbering(
     assert main([*args, "-o", "out.csv"]) == 1
     assert capsys.readouterr().err.splitlines()[0] == f"b_entries.csv:{expected}"
     assert not (books / "out.csv").exists()
+
+
+def test_document_is_relative_to_its_file(books: Path) -> None:
+    (books / "tables").mkdir()
+    (books / "more_documents.csv").rename(books / "tables" / "more_documents.csv")
+    replace(books / "tables" / "more_documents.csv", "documents/", "../documents/")
+    args = [arg.replace("more_documents", "tables/more_documents") for arg in BALANCE_SHEET]
+    assert main([*args, "-o", "out.csv"]) == 0
+
+
+def test_entries_can_share_a_document(books: Path) -> None:
+    replace(books / "a_entries.csv", "documents/rent.pdf", "documents/sale.pdf")
+    replace(books / "more_documents.csv", "reminder.pdf", "payment.pdf")
+    assert main([*BALANCE_SHEET, "-o", "out.csv"]) == 0
+
+
+def test_no_documents_files(books: Path) -> None:
+    index = BALANCE_SHEET.index("--documents")
+    args = BALANCE_SHEET[:index] + BALANCE_SHEET[index + 3 :]
+    assert main([*args, "-o", "out.csv"]) == 0
+    assert (books / "out.csv").exists()
 
 
 class TestOpeningBalanceSheet:

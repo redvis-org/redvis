@@ -17,7 +17,16 @@ Series
 : A sequence of entries that are numbered together.
 
 Source document
-: The evidence for an entry, such as an invoice or a receipt.
+: The main evidence for an entry, such as an invoice or a receipt. An entry has at
+  most one. It should have one whenever there is one, but some entries, such as
+  corrections, may have none.
+
+Additional document
+: Further evidence for an entry that has a source document, such as the receipts
+  behind a payment that covers several purchases. An entry can have any number.
+
+Documents belong to the entry as a whole, not to its lines. Several entries can have
+the same document, such as an invoice that is first booked and later paid.
 
 "Entry" always means the whole journal entry, never a single line.
 
